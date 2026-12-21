@@ -559,29 +559,29 @@ mod tests {
 
     #[test]
     fn resolves_project_dot_datagate_config_before_project_root_config() {
+        let workspace = PathBuf::from("/workspace");
+        let project_config = workspace.join(".datagate").join("datagate.toml");
+        let root_config = workspace.join("datagate.toml");
         let path = resolve_config_path(
             None,
-            Some(PathBuf::from("/workspace")),
+            Some(workspace),
             Some(PathBuf::from("/home/alice")),
-            |path| {
-                matches!(
-                    path.to_str(),
-                    Some("/workspace/.datagate/datagate.toml") | Some("/workspace/datagate.toml")
-                )
-            },
+            |path| path == project_config || path == root_config,
         );
-        assert_eq!(path, PathBuf::from("/workspace/.datagate/datagate.toml"));
+        assert_eq!(path, project_config);
     }
 
     #[test]
     fn resolves_project_root_config_before_user_config() {
+        let workspace = PathBuf::from("/workspace");
+        let root_config = workspace.join("datagate.toml");
         let path = resolve_config_path(
             None,
-            Some(PathBuf::from("/workspace")),
+            Some(workspace),
             Some(PathBuf::from("/home/alice")),
-            |path| matches!(path.to_str(), Some("/workspace/datagate.toml")),
+            |path| path == root_config,
         );
-        assert_eq!(path, PathBuf::from("/workspace/datagate.toml"));
+        assert_eq!(path, root_config);
     }
 
     #[test]
