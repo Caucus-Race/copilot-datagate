@@ -54,6 +54,11 @@ impl SqliteBackend {
         Ok(Self { pool })
     }
 
+    #[cfg(test)]
+    pub(crate) async fn close(&self) {
+        self.pool.close().await;
+    }
+
     pub(crate) fn pool_metrics(&self) -> PoolMetrics {
         PoolMetrics {
             size: self.pool.size(),

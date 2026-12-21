@@ -182,7 +182,7 @@ mod tests {
         let backend = connect_sqlite(path.to_string_lossy().into_owned())
             .await
             .expect("read-only backend");
-        let server = McpServer::new(backend, policy());
+        let server = McpServer::new(backend.clone(), policy());
 
         let select = server
             .select(Parameters(SelectToolRequest {
@@ -223,6 +223,8 @@ mod tests {
         assert!(aggregate.contains("transport-aggregate"));
         assert!(aggregate.contains("total"));
 
+        drop(server);
+        backend.close().await;
         std::fs::remove_file(path).expect("remove test database");
     }
 
@@ -256,9 +258,9 @@ mod tests {
         let backend = connect_sqlite(path.to_string_lossy().into_owned())
             .await
             .expect("read-only backend");
-        let server = McpServer::new(backend, policy());
+        let server = McpServer::new(backend.clone(), policy());
         let (server_transport, client_transport) = tokio::io::duplex(16_384);
-        tokio::spawn(async move {
+        let server_task = tokio::spawn(async move {
             server
                 .serve(server_transport)
                 .await
@@ -306,6 +308,8 @@ mod tests {
         assert!(text.contains("policy_denied"));
 
         client.cancel().await.expect("client should cancel");
+        server_task.await.expect("server task");
+        backend.close().await;
         std::fs::remove_file(path).expect("remove test database");
     }
 
@@ -335,9 +339,9 @@ mod tests {
         let backend = connect_sqlite(path.to_string_lossy().into_owned())
             .await
             .expect("read-only backend");
-        let server = McpServer::new(backend, policy());
+        let server = McpServer::new(backend.clone(), policy());
         let (server_transport, client_transport) = tokio::io::duplex(16_384);
-        tokio::spawn(async move {
+        let server_task = tokio::spawn(async move {
             server
                 .serve(server_transport)
                 .await
@@ -361,6 +365,8 @@ mod tests {
         assert!(result.is_err());
 
         client.cancel().await.expect("client should cancel");
+        server_task.await.expect("server task");
+        backend.close().await;
         std::fs::remove_file(path).expect("remove test database");
     }
 }
