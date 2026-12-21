@@ -21,6 +21,7 @@ toml = "1.1"
 sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "tls-rustls", "postgres", "mysql", "sqlite", "derive", "json"] }
 rmcp = { version = "3.1.4", default-features = false, features = ["client", "macros", "server", "transport-io"] }
 schemars = "1"
+audit = "0.8.1"
 
 [dev-dependencies]
 tokio-test = "0.4"
